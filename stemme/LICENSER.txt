@@ -1,0 +1,5 @@
+Den engelske stemme bruger:
+- Kokoro-82M (hexgrad), Apache-2.0. Kvantiseret model fra thewh1teagle/kokoro-onnx.
+- kokoro.js (phonemize.js), Apache-2.0.
+- phonemizer (xenova), Apache-2.0, som indeholder eSpeak NG, GPL-3.0-or-later.
+- ONNX Runtime Web (Microsoft), MIT.

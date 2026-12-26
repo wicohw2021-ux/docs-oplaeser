@@ -60,6 +60,8 @@ summary{cursor:pointer;min-height:32px;padding:4px 0;font-weight:500}
 .prog{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted)}
 .ctrls button{min-width:48px;padding-inline:8px}
 .ctrls .primary{flex:1}
+#softGet{width:100%}
+#softSpeed{margin:8px 0}
 .set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:8px}
 .set label{font-size:.92rem}
 .set .wide{grid-column:2/-1}
@@ -116,7 +118,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
       <button type="button" id="play" class="primary">▶︎ Læs op</button>
       <button type="button" id="next" aria-label="Næste afsnit">▶︎▶︎</button>
     </div>
-    <details>
+    <details id="settings">
       <summary>Stemme og tempo</summary>
       <p class="msg err" id="noDanish" hidden>Safari kan ikke finde en dansk stemme på denne enhed.</p>
       <div class="set">
@@ -126,9 +128,13 @@ input[type=range]{accent-color:var(--accent);width:100%}
         <label for="lang">Sprog</label><select id="lang" class="wide"><option value="auto">Automatisk</option><option value="da">Dansk</option><option value="en">Engelsk</option></select>
         <label for="gap">Pauser</label><select id="gap" class="wide"><option value="0">Ingen ekstra</option><option value="400" selected>Kort mellem afsnit</option><option value="1000">Lang mellem afsnit</option></select>
       </div>
+      <button type="button" class="primary" id="softGet">Hent blød engelsk stemme</button>
+      <p class="msg" id="softSpeed" role="status"></p>
+      <button type="button" id="softDel" hidden>Fjern den hentede stemme</button>
     </details>
   </div>
 </div>
+<script src="neural.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

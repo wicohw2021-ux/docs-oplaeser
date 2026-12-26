@@ -64,7 +64,7 @@ function paraLang(text){
 }
 
 function showDoc(raw, title, meta, startAt){
-  halt();
+  halt(); neural.reset();
   docLang = detectLang(raw);
   paras = clean(raw);
   chunks = [];
@@ -94,6 +94,8 @@ function showDoc(raw, title, meta, startAt){
   $("docTitle").textContent = title; $("docMeta").textContent = meta; $("nowTitle").textContent = title;
   fillVoices();
   updateUI();
+  warmSoft();
+  if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title, artist: "Docs Oplæser"});
   if (pos > 0) chunks[pos].el.scrollIntoView({block: "center"});
 }
 
@@ -128,7 +130,13 @@ function fillVoices(){
     sel.replaceChildren(...vs.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI)));
     if (!vs.length) sel.append(new Option("Telefonens standard", ""));
     if (want) sel.value = want.voiceURI;
-    sel.disabled = vs.length < 2;
+    if (lang === "en" && softReady){
+      const g = document.createElement("optgroup"); g.label = "Bløde stemmer";
+      g.append(...neural.VOICES.map(([id, name]) => new Option(name, "k:" + id)));
+      sel.prepend(g);
+      if (softVoice()) sel.value = "k:" + softVoice();
+    }
+    sel.disabled = sel.options.length < 2;
   }
   $("lang").options[0].textContent = "Automatisk (" + LANG_NAME[docLang] + ")";
   const miss = !!synth && synth.getVoices().length > 0 && !voicesFor("da").length;
@@ -136,6 +144,38 @@ function fillVoices(){
 }
 
 /* ---------- oplæsning ---------- */
+// Den bløde engelske stemme (neural.js)
+let softReady = false;
+function softVoice(){
+  if (!softReady) return "";
+  const v = store.get("voice-en") || "";
+  return v.startsWith("k:") ? v.slice(2) : "";
+}
+function softSpec(i){
+  const voice = softVoice();
+  if (!voice || !chunks[i] || langAt(i) !== "en") return null;
+  const last = !chunks[i + 1] || chunks[i + 1].p !== chunks[i].p;
+  return {text: chunks[i].s, voice, pad: last ? parseInt($("gap").value, 10) : 0};
+}
+let softWait = null; // den bid, der ventes på
+function speakSoft(i, my){
+  neural.want(i, softSpec);
+  const clip = neural.clip(i);
+  if (!clip){ softWait = {i, my}; $("play").textContent = "❚❚ Gør stemmen klar …"; return; }
+  softWait = null;
+  if (clip.error){ neural.forget(i); fail("Den bløde stemme kunne ikke starte. Luk appen helt og prøv igen, eller vælg en anden stemme under Stemme og tempo."); return; }
+  const a = neural.audio;
+  a.onended = () => { if (playing && my === runId) speakAt(i + 1); };
+  a.onerror = () => { if (my === runId) fail("Lyden stoppede. Tryk på Fortsæt."); };
+  a.src = clip.url;
+  a.playbackRate = a.defaultPlaybackRate = parseFloat($("rate").value);
+  a.play().then(updateUI, e => { if (my === runId && e.name !== "AbortError") fail("Tryk på Fortsæt for at starte lyden."); });
+  const x = neural.ratio();
+  if (x) $("softSpeed").textContent = `Hastighed på denne telefon: ${x.toFixed(1).replace(".", ",")}×` + (x < 1.1 ? ". Der kan komme pauser undervejs." : ".");
+}
+// Gør de første bidder klar på forhånd, så oplæsningen kan begynde med det samme.
+function warmSoft(){ if (softSpec(pos)) neural.want(pos, i => i < pos + 2 || playing ? softSpec(i) : null); }
+neural.onclip = i => { if (softWait && softWait.i === i && playing && softWait.my === runId) speakSoft(i, runId); };
 let utter = null, watchdog = 0; // utter holdes i live, ellers kan onend udeblive
 function langAt(i){ const v = $("lang").value; return v === "auto" ? paras[chunks[i].p].lang : v; }
 function makeUtterance(text, lang){
@@ -153,6 +193,8 @@ function speakAt(i, retry){
   if (busy) synth.cancel();
   if (i >= chunks.length){ playing = false; pos = 0; releaseWake(); savePos(); updateUI(); return; }
   pos = i; savePos(); updateUI();
+  neural.audio.pause(); softWait = null;
+  if (softSpec(i)){ speakSoft(i, my); return; }
   const u = utter = makeUtterance(chunks[i].s, langAt(i));
   let started = false;
   u.onstart = () => { started = true; };
@@ -179,8 +221,8 @@ function next(i, my){
 }
 function fail(text){ halt(); updateUI(); setPlayMsg(text); }
 function setPlayMsg(t){ $("playMsg").textContent = t; $("playMsg").hidden = !t; }
-function halt(){ playing = false; runId++; clearTimeout(watchdog); if (synth) synth.cancel(); releaseWake(); }
-function startFrom(i){ if (!chunks.length || !synth) return; setPlayMsg(""); playing = true; grabWake(); speakAt(i); }
+function halt(){ playing = false; runId++; clearTimeout(watchdog); if (synth) synth.cancel(); neural.audio.pause(); softWait = null; releaseWake(); }
+function startFrom(i){ if (!chunks.length || !synth) return; setPlayMsg(""); if (softVoice()) neural.unlock(); playing = true; grabWake(); speakAt(i); }
 function pause(){ halt(); updateUI(); }
 function toStart(){ halt(); pos = 0; savePos(); updateUI(); }
 function stepPara(d){
@@ -199,7 +241,11 @@ function releaseWake(){ try { if (wakeLock) wakeLock.release().catch(() => {}); 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || !playing) return;
   grabWake();
-  setTimeout(() => { if (playing && !synth.speaking) speakAt(pos); }, 500);
+  setTimeout(() => {
+    if (!playing || synth.speaking || softWait) return;
+    if (softSpec(pos) && !neural.audio.paused) return;
+    speakAt(pos);
+  }, 500);
 });
 
 let nowEl = null;
@@ -398,20 +444,62 @@ $("prev").onclick = () => stepPara(-1);
 $("next").onclick = () => stepPara(1);
 const showRate = () => { $("rateVal").textContent = parseFloat($("rate").value).toFixed(2).replace(".", ",") + "×"; };
 $("rate").oninput = showRate;
-$("rate").onchange = () => { store.set("rate3", $("rate").value); if (playing) speakAt(pos); };
-$("gap").onchange = () => store.set("gap", $("gap").value);
-$("lang").onchange = () => { if (playing) speakAt(pos); };
+$("rate").onchange = () => {
+  store.set("rate3", $("rate").value);
+  if (!playing) return;
+  if (softSpec(pos)) neural.audio.playbackRate = parseFloat($("rate").value); else speakAt(pos);
+};
+$("gap").onchange = () => { store.set("gap", $("gap").value); neural.reset(); if (playing) speakAt(pos); };
+$("lang").onchange = () => { neural.reset(); if (playing) speakAt(pos); };
 for (const lang of ["da", "en"]){
-  $("voice-" + lang).onchange = e => { store.set("voice-" + lang, e.target.value); if (playing) speakAt(pos); };
+  $("voice-" + lang).onchange = e => { store.set("voice-" + lang, e.target.value); neural.reset(); if (playing) speakAt(pos); };
   $("try-" + lang).onclick = () => {
     if (!synth) return;
     pause(); setPlayMsg("");
+    if (lang === "en" && softVoice()){ trySoft(); return; }
     utter = makeUtterance(lang === "da" ? "Hej, sådan her lyder jeg på dansk." : "Hello, this is how I sound in English.", lang);
     synth.speak(utter);
   };
 }
 
+async function trySoft(){
+  const b = $("try-en"), a = neural.audio;
+  neural.unlock(); b.disabled = true; b.textContent = "Vent …";
+  try {
+    const url = await neural.make("Good evening, my dear. Lean back, close your eyes, and let me read to you.", softVoice(), 0);
+    if (!playing){ a.onended = () => URL.revokeObjectURL(url); a.onerror = null; a.src = url; a.playbackRate = parseFloat($("rate").value); await a.play(); }
+  } catch(e){ setPlayMsg("Den bløde stemme kunne ikke starte. Luk appen helt, og prøv igen."); }
+  b.disabled = false; b.textContent = "Prøv";
+}
+async function showSoft(){
+  try { softReady = await neural.installed(); } catch(e){ softReady = false; }
+  $("softGet").hidden = softReady; $("softDel").hidden = !softReady;
+  fillVoices(); warmSoft();
+}
+$("softGet").onclick = async () => {
+  const b = $("softGet"), m = $("softSpeed"); b.disabled = true;
+  try {
+    await neural.download(p => { m.textContent = `Henter stemmen: ${Math.floor(p * 100)} %. Lad appen være åben.`; });
+    if (!store.get("voice-en")?.startsWith("k:")) store.set("voice-en", "k:" + neural.VOICES[0][0]);
+    m.textContent = "Stemmen er klar og virker nu også uden net.";
+    // Genindlæsning giver adgang til flere processorkerner, så stemmen bliver hurtigere.
+    if (!window.crossOriginIsolated && navigator.serviceWorker?.controller && !playing){ store.set("softNew", "1"); location.reload(); return; }
+  } catch(e){ m.textContent = "Stemmen blev ikke hentet færdig. Tjek nettet, og tryk igen. Den fortsætter, hvor den slap."; }
+  b.disabled = false; neural.reset(); await showSoft();
+};
+$("softDel").onclick = async () => {
+  pause(); await neural.remove(); store.del("voice-en"); $("softSpeed").textContent = ""; await showSoft();
+};
+if (navigator.mediaSession){
+  const on = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch(e){} };
+  on("play", () => { if (!playing) startFrom(pos); }); on("pause", pause);
+  on("nexttrack", () => stepPara(1)); on("previoustrack", () => stepPara(-1));
+}
+
 /* ---------- start ---------- */
+$("softGet").textContent = `Hent blød engelsk stemme (${Math.round(neural.TOTAL / 1e6)} MB)`;
+showSoft();
+if (store.get("softNew")){ store.del("softNew"); $("settings").open = true; $("softSpeed").textContent = "Stemmen er klar og virker nu også uden net."; }
 if (store.get("rate3")) $("rate").value = store.get("rate3");
 if (store.get("gap")) $("gap").value = store.get("gap");
 showRate();
