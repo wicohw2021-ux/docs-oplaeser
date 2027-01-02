@@ -5,12 +5,14 @@ const translator = (() => {
   // Størrelser i byte. 0 betyder, at filen kun tjekkes for at være hentet.
   const SIZES = {
     core: {"translator-worker.js": 0, "bergamot-translator-worker.js": 0, "bergamot-translator-worker.wasm": 5174294},
+    ear: {"../ore/worker.js": 0, "../ore/encoder.onnx.gz": 18766312, "../ore/decoder.onnx.gz": 31334354, "../ore/tokens.txt.gz": 370469,
+      "../../stemme/ort.wasm.min.mjs": 0, "../../stemme/ort-wasm-simd-threaded.mjs": 0, "../../stemme/ort-wasm-simd-threaded.wasm": 14848852},
     daen: {"model.daen.intgemm.alphas.bin.gz": 12524272, "vocab.daen.spm.gz": 398591},
     enda: {"model.enda.intgemm.alphas.bin.gz": 12716925, "vocab.enda.spm.gz": 398147},
     ruen: {"model.ruen.intgemm.alphas.bin.gz": 22805722, "vocab.ruen.spm.gz": 441622},
     enru: {"model.enru.intgemm.alphas.bin.gz": 30698731, "vocab.enru.spm.gz": 419005}};
   // Alt andet end engelsk går via engelsk.
-  const NEED = {en: ["core", "daen", "enda"], ru: ["core", "daen", "enda", "ruen", "enru"]};
+  const NEED = {en: ["core", "ear", "daen", "enda"], ru: ["core", "ear", "daen", "enda", "ruen", "enru"]};
   const list = lang => NEED[lang].flatMap(k => Object.entries(SIZES[k]));
   let worker = null, ids = 0, loading = null, held = "", line = Promise.resolve();
   const waiting = new Map();
@@ -36,7 +38,7 @@ const translator = (() => {
       // Nogle servere pakker .gz-filer ud undervejs, og så passer størrelsen ikke.
       const unpacked = f.endsWith(".gz") && !(bits[0][0] === 0x1f && bits[0][1] === 0x8b);
       if (size && got !== size && !(unpacked && got > size)) throw new Error(f + " er ufuldstændig");
-      const type = f.endsWith(".js") ? "text/javascript" : f.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
+      const type = /\.m?js$/.test(f) ? "text/javascript" : f.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
       await c.put(DIR + f, new Response(new Blob(bits), {headers: {"Content-Type": type}}));
       done += size;
     }
@@ -148,5 +150,5 @@ const translator = (() => {
       return s;
     });
   }
-  return {punctuate, missing, download, translate, clock, warm: () => queue(() => load("daen"))};
+  return {read, punctuate, missing, download, translate, clock, warm: () => queue(() => load("daen"))};
 })();

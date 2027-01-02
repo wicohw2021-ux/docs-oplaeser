@@ -64,6 +64,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
 .mic small{display:block;font-weight:400;font-size:.88rem}
 .mic.da{background:var(--da)} .mic.en{background:var(--en)}
 .mic.live{animation:p 1.3s ease-in-out infinite}
+.mic.live[style*="--level"]{animation:none;box-shadow:0 0 0 calc(var(--level)*14px) color-mix(in srgb,var(--en) 35%,transparent)}
 @keyframes p{50%{opacity:.68}}
 @media (prefers-reduced-motion:reduce){.mic.live{animation:none;outline:4px solid var(--ink)}}
 .type{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
@@ -100,9 +101,8 @@ i{font-style:normal}
   <p class="muted">Tale begge veje mellem dansk og et fremmedsprog.</p>
   <div class="seg" role="group" aria-label="Fremmedsprog"><button data-lang="en">Engelsk</button><button data-lang="ru">Russisk</button></div>
   <section class="note alert" id="webapp" hidden>
-    <p><b>Mikrofonen er spærret i denne udgave.</b> iPhone tillader kun talegenkendelse, når ikonet åbner i Safari.</p>
-    <ol><li>Slet dette ikon fra hjemmeskærmen.</li><li>Åbn adressen i Safari, og vælg Del og "Føj til hjemmeskærm".</li><li>Slå "Åbn som webapp" fra, før du trykker Tilføj.</li></ol>
-    <p class="muted">Du kan stadig skrive, eller diktere med mikrofonen på tastaturet.</p>
+    <p><b>Dansk tale virker ikke i denne udgave.</b> iPhone tillader den kun, når ikonet åbner i Safari. Solo virker fint, og i Dialog kan du skrive eller diktere dansk med mikrofonen på tastaturet.</p>
+    <p class="muted">Vil du tale dansk i Dialog, så føj siden til hjemmeskærmen igen, og slå "Åbn som webapp" fra.</p>
   </section>
   <section class="note" id="get">
     <p><b id="getHead"></b> Den fylder <span id="mb"></span> MB og skal kun hentes én gang. Derefter oversætter telefonen selv.</p>
@@ -124,9 +124,8 @@ i{font-style:normal}
   <details>
     <summary>Hvis mikrofonen driller</summary>
     <div class="set muted">
-      <p>Siri eller Diktering skal være slået til i Indstillinger på iPhone, og Safari skal have lov til at bruge mikrofonen.</p>
-      <p>Nogle iPhones holder op med at lytte efter første forsøg. Luk Safari helt, og åbn igen, eller brug mikrofonen på tastaturet i skrivefeltet.</p>
-      <p>Oversættelsen sker på telefonen. Selve talen kan blive sendt til Apple for at blive lavet om til tekst.</p>
+      <p>Safari skal have lov til at bruge mikrofonen. Engelsk og russisk tale bliver forstået på selve telefonen.</p>
+      <p>Dansk tale bruger Safaris egen talegenkendelse. Den kræver, at Siri eller Diktering er slået til, og talen kan blive sendt til Apple. På nogle iPhones holder den op med at lytte. Brug så mikrofonen på tastaturet, eller luk Safari helt, og åbn igen.</p>
     </div>
   </details>
 </main>
@@ -180,6 +179,7 @@ i{font-style:normal}
 
 <script src="data.js"></script>
 <script src="translate.js"></script>
+<script src="ear.js"></script>
 <script src="speech.js"></script>
 <script src="app.js"></script>
 </body>

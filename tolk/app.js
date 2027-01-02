@@ -11,8 +11,8 @@ const WHY = {
   "no-speech": "Jeg hørte ikke noget. Tryk, og prøv igen.",
   "network": "Talegenkendelsen kræver net lige nu. Skriv i feltet i stedet.",
   "audio-capture": "Der er ingen mikrofon at lytte med. Skriv i feltet i stedet.",
-  "deaf": "Telefonen lytter ikke. Luk Safari helt, og åbn igen, eller brug mikrofonen på tastaturet.",
-  "webapp": "Mikrofonen er spærret, når appen åbner som webapp. Brug mikrofonen på tastaturet.",
+  "deaf": "Safari lytter ikke længere. Tryk i skrivefeltet, og brug mikrofonen på tastaturet, eller luk Safari helt, og åbn igen.",
+  "webapp": "Dansk tale er spærret, når ikonet åbner som webapp. Brug mikrofonen på tastaturet.",
   "unsupported": "Denne browser har ingen talegenkendelse. Skriv i feltet i stedet.",
   "stopped": ""
 };
@@ -57,7 +57,7 @@ let getting = null;
 async function checkEngine(){
   const lang = fx, left = await translator.missing(lang).catch(() => 1);
   if (lang !== fx) return;
-  have = !left; $("get").hidden = have; $("getMsg").hidden = $("bar").hidden = true;
+  have = speech.builtin = !left; $("get").hidden = have; $("getMsg").hidden = $("bar").hidden = true;
   $("getHead").textContent = `Hent ${LANGS[fx].name} først.`; $("mb").textContent = Math.max(1, Math.round(left / 1e6));
   if (have) translator.warm().catch(() => {});
 }
@@ -67,7 +67,7 @@ function fetchEngine(){
     try {
       await translator.download(fx, p => { $("bar").value = p; });
       await translator.warm();
-      have = true; $("get").hidden = true;
+      have = speech.builtin = true; $("get").hidden = true;
     } catch(e){ tell($("getMsg"), "Det lykkedes ikke. Tjek nettet, og tryk igen, så fortsætter den.", true); }
     $("getBtn").disabled = false; getting = null;
   })();
@@ -81,7 +81,7 @@ $("typeDir").onclick = () => { dir = dir === "da" ? fx : "da"; showDir(); };
 $("goDialog").onclick = () => {
   speech.unlock();
   if (!have){ $("get").scrollIntoView({block: "center"}); if (!getting) tell($("getMsg"), "Dialog har brug for oversætteren. Hent den her først."); return; }
-  go("dialog"); drawLog();
+  ear.load().catch(() => {}); go("dialog"); drawLog();
 };
 $("clear").onclick = () => { speech.stop(); turns = []; drawLog(); tell($("dMsg"), ""); };
 
@@ -123,7 +123,10 @@ for (const b of document.querySelectorAll("[data-mic]")) b.onclick = async () =>
   const L = lang === "da" ? {speak: "Tal dansk", live: "Lytter…", wait: "Øjeblik…"} : LANGS[lang];
   try {
     const [text] = await speech.listen(lang, {
-      onstate: s => { b.classList.toggle("live", s === "live"); b.firstElementChild.textContent = s === "live" ? L.live : s === "wait" ? L.wait : L.speak; },
+      onstate: (s, v) => {
+        if (s === "level") return b.style.setProperty("--level", v);
+        b.classList.toggle("live", s === "live"); b.style.removeProperty("--level");
+        b.firstElementChild.textContent = s === "live" ? L.live : s === "wait" || s === "think" ? L.wait : L.speak; },
       ontext: t => tell($("dMsg"), t)
     });
     await turn(text, lang);
@@ -140,7 +143,7 @@ function addMine(da, en){ if (!mine.some(m => m[0] === da)){ mine.push([da, en])
 const skey = p => (fx === "en" ? "" : fx + "|") + level + "|" + p[0];
 const done = list => list.filter(p => (scores[skey(p)] || 0) >= PASS).length;
 
-$("goSolo").onclick = () => { speech.unlock(); go("solo"); drawSolo(); };
+$("goSolo").onclick = () => { speech.unlock(); if (have) ear.load().catch(() => {}); go("solo"); drawSolo(); };
 for (const b of document.querySelectorAll("[data-level]")) b.onclick = () => { level = b.dataset.level; store.set("level", level); drawSolo(); };
 function drawSolo(){
   for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", b.dataset.level === level);
@@ -171,7 +174,7 @@ function ask(){
   shown = level === "repeat";
   $("tPos").textContent = `${at + 1} af ${set.length}`;
   $("qDa").textContent = p[0]; $("result").hidden = true; tell($("tMsg"), ""); reveal();
-  $("ansForm").hidden = speech.supported && !speech.standalone; $("ans").value = "";
+  $("ansForm").hidden = speech.builtin || speech.supported && !speech.standalone; $("ans").value = "";
   $("next").textContent = at + 1 < set.length ? "Næste sætning" : "Afslut";
   if (shown) speech.say(p[1], fx);
 }
@@ -223,7 +226,10 @@ $("tMic").onclick = async () => {
   const b = $("tMic"), p = set[at];
   try {
     const heard = await speech.listen(fx, {
-      onstate: s => { b.classList.toggle("live", s === "live"); b.textContent = s === "live" ? "Lytter… sig det nu" : s === "wait" ? "Øjeblik…" : "Sig det på " + LANGS[fx].name; },
+      onstate: (s, v) => {
+        if (s === "level") return b.style.setProperty("--level", v);
+        b.classList.toggle("live", s === "live"); b.style.removeProperty("--level");
+        b.textContent = s === "live" ? "Lytter… sig det nu" : s === "wait" ? "Øjeblik…" : s === "think" ? "Forstår…" : "Sig det på " + LANGS[fx].name; },
       ontext: t => tell($("tMsg"), t)
     });
     if (set[at] === p && !$("train").hidden) grade(heard);

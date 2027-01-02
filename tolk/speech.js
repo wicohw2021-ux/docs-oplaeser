@@ -36,9 +36,30 @@ const speech = (() => {
   }
   const fail = code => Object.assign(new Error(code), {code});
 
+  // Engelsk og russisk: egen optagelse og genkendelse.
+  async function own(lang, onstate){
+    if (synth) synth.cancel();
+    const signal = {state: "", end: null, voiced: 0};
+    const me = current = {lang,
+      finish(){ if (signal.end) signal.end(signal.voiced ? "" : "stopped"); else signal.state = "cancel"; },
+      cancel(){ signal.state = "cancel"; if (signal.end) signal.end("stopped"); }};
+    onstate("wait");
+    try {
+      const pcm = await ear.record({signal, onlive: () => onstate("live"), onlevel: v => onstate("level", v)});
+      if (signal.state === "cancel") throw fail("stopped");
+      signal.end = null;
+      onstate("think");
+      const text = await ear.write(pcm, lang);
+      if (signal.state === "cancel") throw fail("stopped");
+      if (!/[\p{L}\p{N}]/u.test(text)) throw fail("no-speech");
+      return [text];
+    } finally { if (current === me) current = null; if (!current) onstate("idle"); }
+  }
+
   // Lytter til én ytring. Giver en liste med bud, det bedste først.
   function listen(lang, {onstate = () => {}, ontext = () => {}} = {}){
     if (current) current.cancel();
+    if (lang !== "da" && api.builtin) return own(lang, onstate);
     if (!Rec) return Promise.reject(fail("unsupported"));
     if (standalone && ios) return Promise.reject(fail("webapp"));
     if (synth) synth.cancel();
@@ -67,7 +88,7 @@ const speech = (() => {
           best = [text];
           if (rs.length === 1) for (const a of [...rs[0]].slice(1)) if (a.transcript.trim()) best.push(a.transcript.trim());
           ontext(text);
-          clearTimeout(quiet); quiet = setTimeout(() => close(), 3500); // hvis telefonen selv glemmer at slutte
+          clearTimeout(quiet); quiet = setTimeout(() => close(), 6000); // hvis telefonen selv glemmer at slutte
         };
         rec.onerror = e => { ended = true; if (!over) best.length ? close() : close(e.error || "error"); };
         rec.onend = () => { ended = true; if (!over) best.length ? close() : close("no-speech"); };
@@ -75,11 +96,12 @@ const speech = (() => {
         try { rec.start(); used = true; } catch(e){ close("error"); }
       }
       onstate("wait");
-      // Anden gang hører iPhone kun noget, hvis der lige er blevet afspillet tale. Derfor en lydløs ytring først.
-      if (ios && used) utter("klar nu", "da", {volume: 0}).then(begin); else begin();
+      // Anden gang hører Safari kun noget, hvis der lige er blevet afspillet rigtig tale, og der går et øjeblik (WebKit 321436).
+      if (ios && used) utter("Ja, jeg lytter nu.", "da", {volume: .4}).then(() => setTimeout(begin, 400)); else begin();
     });
   }
-  return {opts, voices, voice, unlock, listen, standalone: standalone && ios, supported: !!Rec,
+  const api = {builtin: false, opts, voices, voice, unlock, listen, standalone: standalone && ios, supported: !!Rec,
     say: (text, lang, rate) => utter(text, lang, {rate}), hush: () => synth && synth.cancel(), active: () => current,
     stop(){ if (current) current.cancel(); if (synth) synth.cancel(); }};
+  return api;
 })();

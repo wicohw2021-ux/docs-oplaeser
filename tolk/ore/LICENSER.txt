@@ -1,0 +1,3 @@
+Talegenkendelse: Whisper base (OpenAI), MIT. https://github.com/openai/whisper
+ONNX-udgaven kommer fra https://github.com/k2-fsa/sherpa-onnx (Apache 2.0). Dekoderen er komprimeret yderligere til 8 bit.
+onnxruntime-web ligger i ../../stemme/ (MIT).
