@@ -1,6 +1,6 @@
 "use strict";
-// Øvesætninger: [dansk, engelsk, flere gode svar...]. Det første engelske svar er det, der læses op.
-const THEMES = {
+// Øvesætninger pr. sprog: [dansk, oversættelse, flere gode svar...]. Det første svar er det, der læses op.
+const THEMES = {en: {
   "Hilsner og småsnak": [
     ["Hej, hvordan har du det?", "Hi, how are you?", "Hello, how are you?"],
     ["Det går fint, tak. Hvad med dig?", "I'm fine, thanks. And you?", "I'm fine, thank you. How about you?", "I'm doing well, thanks. What about you?"],
@@ -63,18 +63,96 @@ const THEMES = {
     ["Hvor er det nærmeste apotek?", "Where is the nearest pharmacy?", "Where is the closest pharmacy?", "Where is the nearest chemist?"],
     ["Ring efter en ambulance!", "Call an ambulance!"]
   ]
-};
+}, ru: {
+  "Hilsner og småsnak": [
+    ["Hej!", "Здравствуйте!", "Привет!", "Добрый день!"],
+    ["Hvordan har du det?", "Как у вас дела?", "Как дела?", "Как поживаете?", "Как у тебя дела?", "Как вы?"],
+    ["Det går fint, tak. Hvad med dig?", "Хорошо, спасибо. А у вас?", "Всё хорошо, спасибо. А у вас?", "Хорошо, спасибо. А у тебя?"],
+    ["Jeg hedder Anna.", "Меня зовут Анна."],
+    ["Det er hyggeligt at møde dig.", "Очень приятно.", "Приятно познакомиться.", "Очень приятно познакомиться."],
+    ["Hvor kommer du fra?", "Откуда вы?", "Откуда ты?", "Вы откуда?"],
+    ["Jeg kommer fra Danmark.", "Я из Дании."],
+    ["Mange tak.", "Большое спасибо.", "Спасибо большое."],
+    ["Hav en god dag.", "Хорошего дня.", "Хорошего вам дня."],
+    ["Vi ses i morgen.", "До завтра.", "Увидимся завтра."],
+    ["Farvel.", "До свидания."]
+  ],
+  "Når det driller": [
+    ["Undskyld, jeg forstår det ikke.", "Извините, я не понимаю.", "Простите, я не понимаю."],
+    ["Kan du sige det igen?", "Повторите, пожалуйста.", "Вы можете повторить?", "Можете повторить?"],
+    ["Kan du tale lidt langsommere?", "Говорите, пожалуйста, медленнее.", "Вы можете говорить медленнее?", "Можете говорить помедленнее?", "Говорите помедленнее, пожалуйста."],
+    ["Hvad betyder det ord?", "Что значит это слово?", "Что означает это слово?"],
+    ["Hvordan siger man det på russisk?", "Как это сказать по-русски?", "Как это будет по-русски?"],
+    ["Taler du engelsk?", "Вы говорите по-английски?", "Ты говоришь по-английски?"],
+    ["Jeg taler kun lidt russisk.", "Я немного говорю по-русски.", "Я говорю по-русски только немного."],
+    ["Kan du skrive det ned?", "Напишите, пожалуйста.", "Вы можете это написать?", "Можете это записать?", "Запишите, пожалуйста."]
+  ],
+  "Restaurant og café": [
+    ["Et bord til to, tak.", "Столик на двоих, пожалуйста.", "Стол на двоих, пожалуйста."],
+    ["Må vi se menukortet?", "Можно меню, пожалуйста?", "Можно меню?", "Можно посмотреть меню?"],
+    ["Hvad kan du anbefale?", "Что вы посоветуете?", "Что вы порекомендуете?", "Что вы рекомендуете?"],
+    ["En kop kaffe, tak.", "Чашку кофе, пожалуйста.", "Кофе, пожалуйста."],
+    ["Jeg er allergisk over for nødder.", "У меня аллергия на орехи."],
+    ["Regningen, tak.", "Счёт, пожалуйста.", "Можно счёт, пожалуйста."],
+    ["Det smagte dejligt.", "Было очень вкусно.", "Очень вкусно."],
+    ["Et glas vand, tak.", "Стакан воды, пожалуйста."]
+  ],
+  "På rejse": [
+    ["Hvor ligger togstationen?", "Где находится вокзал?", "Где вокзал?"],
+    ["Hvornår kører det næste tog?", "Когда следующий поезд?", "Когда отправляется следующий поезд?"],
+    ["Jeg har reserveret et værelse.", "У меня забронирован номер.", "Я забронировал номер.", "Я забронировала номер."],
+    ["Hvornår serveres morgenmaden?", "Во сколько завтрак?", "Когда завтрак?"],
+    ["Kan du vise mig det på kortet?", "Покажите, пожалуйста, на карте.", "Вы можете показать на карте?"],
+    ["Hvor langt er der til lufthavnen?", "Как далеко до аэропорта?", "Далеко до аэропорта?"],
+    ["Hvor er toilettet?", "Где туалет?", "Где находится туалет?"],
+    ["Hvor er metroen?", "Где метро?", "Где находится метро?"],
+    ["Kan du hjælpe mig?", "Вы можете мне помочь?", "Помогите мне, пожалуйста.", "Можете мне помочь?"]
+  ],
+  "Indkøb": [
+    ["Hvad koster det?", "Сколько это стоит?", "Сколько стоит?"],
+    ["Jeg kigger bare, tak.", "Я просто смотрю, спасибо."],
+    ["Må jeg prøve den?", "Можно примерить?", "Можно это примерить?"],
+    ["Har I en større størrelse?", "У вас есть размер побольше?", "Есть размер побольше?", "У вас есть больший размер?"],
+    ["Kan jeg betale med kort?", "Можно оплатить картой?", "Можно заплатить картой?"],
+    ["Jeg tager den.", "Я это возьму.", "Я возьму это.", "Я беру."],
+    ["Det er for dyrt.", "Это слишком дорого."],
+    ["Hvornår lukker I?", "Когда вы закрываетесь?", "Во сколько вы закрываетесь?"]
+  ],
+  "Hos lægen": [
+    ["Jeg har brug for en læge.", "Мне нужен врач.", "Мне нужен доктор."],
+    ["Jeg har ondt i maven.", "У меня болит живот."],
+    ["Det gør ondt her.", "Болит здесь.", "Здесь болит.", "У меня болит здесь."],
+    ["Jeg har feber.", "У меня температура.", "У меня высокая температура."],
+    ["Jeg tager medicin hver dag.", "Я принимаю лекарства каждый день.", "Я каждый день принимаю лекарства."],
+    ["Hvor er det nærmeste apotek?", "Где ближайшая аптека?", "Где находится ближайшая аптека?"],
+    ["Ring efter en ambulance!", "Вызовите скорую помощь!", "Вызовите скорую!"]
+  ]
+}};
 
 // Faste vendinger, som en ord for ord-oversættelse rammer forkert.
 const IDIOMS = {
-  da: {
+  "da-ru": {
+    "hej": "Здравствуйте!", "goddag": "Добрый день!", "godmorgen": "Доброе утро!", "godaften": "Добрый вечер!", "godnat": "Спокойной ночи!", "farvel": "До свидания!", "hej hej": "Пока!", "vi ses": "Увидимся!",
+    "tak": "Спасибо.", "mange tak": "Большое спасибо.", "tusind tak": "Огромное спасибо.", "tak for hjælpen": "Спасибо за помощь.", "selv tak": "Пожалуйста.", "det var så lidt": "Не за что.",
+    "velbekomme": "Приятного аппетита!", "tak for mad": "Спасибо, было очень вкусно.", "skål": "За здоровье!", "undskyld": "Извините.", "undskyld mig": "Извините.", "værsgo": "Пожалуйста.", "vær så god": "Пожалуйста.",
+    "god bedring": "Выздоравливайте!", "tillykke med fødselsdagen": "С днём рождения!", "glædelig jul": "С Рождеством!", "godt nytår": "С Новым годом!", "held og lykke": "Удачи!", "hyg dig": "Хорошо провести время!",
+    "det er hyggeligt at møde dig": "Очень приятно познакомиться.", "hyggeligt at møde dig": "Очень приятно познакомиться.", "regningen tak": "Счёт, пожалуйста."
+  },
+  "ru-da": {
+    "здравствуйте": "Goddag!", "привет": "Hej!", "добрый день": "Goddag!", "доброе утро": "Godmorgen!", "добрый вечер": "Godaften!", "спокойной ночи": "Godnat!", "до свидания": "Farvel!", "пока": "Hej hej!",
+    "спасибо": "Tak.", "большое спасибо": "Mange tak.", "спасибо большое": "Mange tak.", "пожалуйста": "Værsgo.", "не за что": "Det var så lidt.", "приятного аппетита": "Velbekomme!", "извините": "Undskyld.", "простите": "Undskyld.",
+    "очень приятно": "Det er hyggeligt at møde dig.", "приятно познакомиться": "Det er hyggeligt at møde dig.", "очень приятно познакомиться": "Det er hyggeligt at møde dig.", "за здоровье": "Skål!", "на здоровье": "Velbekomme!",
+    "удачи": "Held og lykke!", "с днем рождения": "Tillykke med fødselsdagen!", "с новым годом": "Godt nytår!", "как дела": "Hvordan går det?", "всего доброго": "Hav det godt!", "до завтра": "Vi ses i morgen!",
+    "сколько это стоит": "Hvad koster det?", "счет пожалуйста": "Regningen, tak.", "выздоравливайте": "God bedring!", "хорошего дня": "Hav en god dag!", "конечно": "Selvfølgelig.", "ничего страшного": "Det gør ikke noget."
+  },
+  "da-en": {
     "selv tak": "You're welcome.", "det var så lidt": "You're welcome.", "velbekomme": "Enjoy your meal.", "tak for mad": "Thank you, that was a lovely meal.",
     "tak for sidst": "Thank you for the last time we met.", "hyg dig": "Have a nice time.", "skål": "Cheers!", "god bedring": "Get well soon.",
     "tillykke med fødselsdagen": "Happy birthday!", "glædelig jul": "Merry Christmas!", "godt nytår": "Happy New Year!", "værsgo": "Here you go.",
     "vær så god": "Here you go.", "undskyld mig": "Excuse me.", "tak for hjælpen": "Thank you for your help.", "farvel": "Goodbye.", "hej hej": "Bye-bye.",
     "vi ses": "See you.", "held og lykke": "Good luck.", "kom godt hjem": "Get home safely.", "mange tak": "Thank you very much.", "tusind tak": "Thank you so much."
   },
-  en: {
+  "en-da": {
     "youre welcome": "Selv tak.", "you are welcome": "Selv tak.", "cheers": "Skål!", "excuse me": "Undskyld.", "bless you": "Prosit.", "no problem": "Det er helt i orden.",
     "no problem at all": "Det er helt i orden.", "enjoy your meal": "Velbekomme.", "here you go": "Værsgo.", "here you are": "Værsgo.", "nice to meet you": "Hyggeligt at møde dig.",
     "pleased to meet you": "Hyggeligt at møde dig.", "get well soon": "God bedring.", "happy birthday": "Tillykke med fødselsdagen!", "good luck": "Held og lykke.",

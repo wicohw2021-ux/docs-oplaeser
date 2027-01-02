@@ -80,6 +80,9 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
 #qDa{font-size:1.25rem;color:var(--da)}
 #qEn{font-size:1.9rem;line-height:1.25;font-weight:600;text-wrap:balance;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#qRoman{font-size:1.1rem}
+i{font-style:normal}
+.turn .rom{color:var(--muted);overflow-wrap:anywhere}
 #result{display:flex;flex-direction:column;gap:6px}
 #verdict{font-weight:600;font-size:1.15rem}
 .w-ok{color:var(--good)} .w-no{color:var(--warn);text-decoration:underline wavy;text-underline-offset:4px}
@@ -94,24 +97,25 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
 
 <main class="screen" id="home">
   <h1>Tolken</h1>
-  <p class="muted">Dansk og engelsk, med tale begge veje.</p>
+  <p class="muted">Tale begge veje mellem dansk og et fremmedsprog.</p>
+  <div class="seg" role="group" aria-label="Fremmedsprog"><button data-lang="en">Engelsk</button><button data-lang="ru">Russisk</button></div>
   <section class="note alert" id="webapp" hidden>
     <p><b>Mikrofonen er spærret i denne udgave.</b> iPhone tillader kun talegenkendelse, når ikonet åbner i Safari.</p>
     <ol><li>Slet dette ikon fra hjemmeskærmen.</li><li>Åbn adressen i Safari, og vælg Del og "Føj til hjemmeskærm".</li><li>Slå "Åbn som webapp" fra, før du trykker Tilføj.</li></ol>
     <p class="muted">Du kan stadig skrive, eller diktere med mikrofonen på tastaturet.</p>
   </section>
   <section class="note" id="get">
-    <p><b>Hent oversætteren først.</b> Den fylder <span id="mb"></span> MB og skal kun hentes én gang. Derefter oversætter telefonen selv.</p>
+    <p><b id="getHead"></b> Den fylder <span id="mb"></span> MB og skal kun hentes én gang. Derefter oversætter telefonen selv.</p>
     <progress id="bar" max="1" value="0" hidden></progress>
     <button id="getBtn">Hent oversætteren</button>
     <p class="msg" id="getMsg" role="status" hidden></p>
   </section>
-  <button class="mode" id="goDialog"><b>Dialog</b><span>Tolk mellem dig og en, der taler engelsk</span></button>
-  <button class="mode" id="goSolo"><b>Solo</b><span>Træn dit engelske, og se, om du bliver forstået</span></button>
+  <button class="mode" id="goDialog"><b>Dialog</b><span>Tolk mellem dig og en, der taler <i data-fx="name"></i></span></button>
+  <button class="mode" id="goSolo"><b>Solo</b><span>Træn dit <i data-fx="your"></i>, og se, om du bliver forstået</span></button>
   <details>
     <summary>Stemmer og tempo</summary>
     <div class="set">
-      <label>Engelsk stemme<select id="vEn"></select></label>
+      <label><i data-fx="voice"></i><select id="vFx"></select></label>
       <label>Dansk stemme<select id="vDa"></select></label>
       <label>Tempo<select id="rate"><option value="0.75">Langsomt</option><option value="0.92">Roligt</option><option value="1">Normalt</option></select></label>
       <button id="test">Prøv stemmerne</button>
@@ -133,8 +137,8 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
   <div class="dock">
     <p class="msg" id="dMsg" role="status"></p>
     <div class="mics">
-      <button class="mic da" data-mic="da">Tal dansk<small>bliver til engelsk</small></button>
-      <button class="mic en" data-mic="en" lang="en">Speak English<small>becomes Danish</small></button>
+      <button class="mic da" data-mic="da"><span>Tal dansk</span><small>bliver til <i data-fx="name"></i></small></button>
+      <button class="mic en" data-mic="fx"><span></span><small></small></button>
     </div>
     <form class="type" id="typeForm">
       <input id="typed" aria-label="Skriv en sætning" placeholder="Skriv i stedet" autocomplete="off" enterkeyhint="go">
@@ -161,13 +165,14 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
   <div class="top"><button class="back" id="endTrain">Tilbage</button><h1 id="tTitle"></h1><span class="muted" id="tPos"></span></div>
   <div class="card">
     <p id="qDa"></p>
-    <p id="qEn" lang="en"></p>
+    <p id="qEn"></p>
+    <p id="qRoman" class="muted"></p>
     <div class="row"><button id="show">Vis svaret</button><button id="hear">Hør</button><button id="slow">Hør langsomt</button></div>
-    <div id="result" aria-live="polite" hidden><p id="verdict"></p><p id="heard" lang="en"></p><p class="muted" id="meant"></p></div>
+    <div id="result" aria-live="polite" hidden><p id="verdict"></p><p id="heard"></p><p class="muted" id="meant"></p></div>
   </div>
   <p class="msg" id="tMsg" role="status"></p>
-  <button class="mic en" id="tMic">Sig det på engelsk</button>
-  <form class="type" id="ansForm" style="grid-template-columns:minmax(0,1fr) auto" hidden><input id="ans" lang="en" aria-label="Dit svar på engelsk" placeholder="Skriv eller diktér på engelsk" autocomplete="off" autocapitalize="off"><button>Tjek</button></form>
+  <button class="mic en" id="tMic"></button>
+  <form class="type" id="ansForm" style="grid-template-columns:minmax(0,1fr) auto" hidden><input id="ans" aria-label="Dit svar" autocomplete="off" autocapitalize="off"><button>Tjek</button></form>
   <button id="next">Næste sætning</button>
 </main>
 

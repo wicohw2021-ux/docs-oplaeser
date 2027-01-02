@@ -1,7 +1,7 @@
 // Gemmer appen på telefonen, så den kan åbnes uden net.
 // Skift VERSION, hver gang en af filerne nedenfor ændres.
 // Oversætteren ligger i sin egen cache ("tolk-motor-...") og hentes kun, når brugeren beder om det.
-const VERSION = "tolk-app-v2";
+const VERSION = "tolk-app-v3";
 const FILES = ["./", "data.js", "translate.js", "speech.js", "app.js", "apple-touch-icon.png", "icon-192.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION)

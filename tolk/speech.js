@@ -3,11 +3,11 @@
 const speech = (() => {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const synth = window.speechSynthesis;
-  const LANG = {da: "da-DK", en: "en-US"};
+  const LANG = {da: "da-DK", en: "en-US", ru: "ru-RU"};
   const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const LIKE = {da: ["sara"], en: ["ava", "samantha", "zoe", "allison", "serena", "kate", "martha", "karen", "moira"]};
-  const opts = {rate: 0.92, da: "", en: ""};
+  const LIKE = {da: ["sara"], en: ["ava", "samantha", "zoe", "allison", "serena", "kate", "martha", "karen", "moira"], ru: ["milena", "katya"]};
+  const opts = {rate: 0.92, da: "", en: "", ru: ""};
   let current = null, used = false, keep = null;
 
   function voices(lang){

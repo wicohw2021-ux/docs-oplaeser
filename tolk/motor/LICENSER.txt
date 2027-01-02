@@ -1,5 +1,5 @@
 bergamot-translator (@browsermt/bergamot-translator 0.4.9), uændret: Mozilla Public License 2.0
 https://github.com/browsermt/bergamot-translator
 
-Oversættelsesmodeller dansk-engelsk og engelsk-dansk (Firefox Translations, spring-2024, "tiny"): Mozilla Public License 2.0
+Oversættelsesmodeller dansk-engelsk og engelsk-dansk (spring-2024, "tiny"), russisk-engelsk ("base-memory") og engelsk-russisk ("base") fra Firefox Translations: Mozilla Public License 2.0
 https://github.com/mozilla/translations
