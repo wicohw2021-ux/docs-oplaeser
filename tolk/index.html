@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tolken</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171f" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --bg:#f4f5f8; --surface:#fff; --ink:#1c2230; --muted:#5b6475; --line:#d8dce5;
+  --da:#a92f3d; --en:#245a94; --da-soft:#f9e9ea; --en-soft:#e6eef8; --on:#fff; --good:#22704a; --warn:#99510f;
+  color-scheme:light}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14171f; --surface:#1e232e; --ink:#e9ecf3; --muted:#a0a9ba; --line:#333a49;
+  --da:#f08d97; --en:#8bbcf0; --da-soft:#3a2329; --en-soft:#1f2f44; --on:#14171f; --good:#7fcfa4; --warn:#eab077; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 14px;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--en);outline-offset:2px}
+input,select{font-size:17px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px;width:100%;min-width:0}
+h1,h2,p{margin:0}
+.screen{max-width:42rem;min-height:100dvh;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:1.15rem;flex:1}
+.back{border:0;background:none;padding:8px 10px 8px 0;color:var(--en)}
+#home h1{font-size:2rem;letter-spacing:-.02em}
+.muted{color:var(--muted);font-size:.95rem}
+.mode{text-align:left;padding:18px;display:block;border-width:2px}
+.mode b{display:block;font-size:1.35rem}
+.mode span{color:var(--muted)}
+#goDialog{border-color:var(--en)} #goSolo{border-color:var(--da)}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.note.alert{border-color:var(--warn)}
+.note ol{margin:0;padding-left:1.3em}
+progress{width:100%;height:10px;accent-color:var(--en)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--en)}
+.set{display:grid;gap:10px}
+.set label{display:grid;gap:4px;font-size:.95rem;color:var(--muted)}
+.msg{min-height:1.45em;color:var(--muted);font-size:.95rem;text-align:center}
+.msg.err{color:var(--warn)}
+
+/* Dialog */
+#dialog{height:100dvh;padding-bottom:0;gap:0}
+#log{flex:1;overflow-y:auto;padding:10px 0 14px;display:flex;flex-direction:column;gap:12px;min-height:0}
+#log .empty{margin:auto;text-align:center;max-width:22rem}
+.turn{max-width:92%;border-radius:16px;padding:12px 14px}
+.turn.da{align-self:flex-start;background:var(--da-soft)}
+.turn.en{align-self:flex-end;background:var(--en-soft)}
+.turn .dst{font-size:1.35rem;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.turn .src{color:var(--muted);overflow-wrap:anywhere}
+.turn .chk{color:var(--muted);font-size:.88rem;margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}
+.acts button{border:0;background:none;padding:8px 0;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}
+.dock{border-top:1px solid var(--line);padding:8px 0 calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.mics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mic{min-height:84px;border:0;border-radius:18px;color:var(--on);font-weight:600;font-size:1.1rem}
+.mic small{display:block;font-weight:400;font-size:.88rem}
+.mic.da{background:var(--da)} .mic.en{background:var(--en)}
+.mic.live{animation:p 1.3s ease-in-out infinite}
+@keyframes p{50%{opacity:.68}}
+@media (prefers-reduced-motion:reduce){.mic.live{animation:none;outline:4px solid var(--ink)}}
+.type{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.type button{padding-inline:12px}
+
+/* Solo */
+.themes{display:grid;gap:8px}
+.themes button{display:flex;justify-content:space-between;gap:10px;text-align:left;align-items:center}
+.themes span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;padding:16px 0}
+#qDa{font-size:1.25rem;color:var(--da)}
+#qEn{font-size:1.9rem;line-height:1.25;font-weight:600;text-wrap:balance;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#result{display:flex;flex-direction:column;gap:6px}
+#verdict{font-weight:600;font-size:1.15rem}
+.w-ok{color:var(--good)} .w-no{color:var(--warn);text-decoration:underline wavy;text-underline-offset:4px}
+#mine{list-style:none;margin:0;padding:0}
+#mine li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+#mine div{flex:1;min-width:0;overflow-wrap:anywhere}
+#big{position:fixed;inset:0;background:var(--en-soft);border:0;border-radius:0;font-size:clamp(2rem,10vw,4rem);font-weight:600;line-height:1.2;padding:24px;width:100%;overflow:auto;z-index:5;overflow-wrap:anywhere}
+#big.da{background:var(--da-soft)}
+</style>
+</head>
+<body>
+
+<main class="screen" id="home">
+  <h1>Tolken</h1>
+  <p class="muted">Dansk og engelsk, med tale begge veje.</p>
+  <section class="note alert" id="webapp" hidden>
+    <p><b>Mikrofonen er spærret i denne udgave.</b> iPhone tillader kun talegenkendelse, når ikonet åbner i Safari.</p>
+    <ol><li>Slet dette ikon fra hjemmeskærmen.</li><li>Åbn adressen i Safari, og vælg Del og "Føj til hjemmeskærm".</li><li>Slå "Åbn som webapp" fra, før du trykker Tilføj.</li></ol>
+    <p class="muted">Du kan stadig skrive, eller diktere med mikrofonen på tastaturet.</p>
+  </section>
+  <section class="note" id="get">
+    <p><b>Hent oversætteren først.</b> Den fylder <span id="mb"></span> MB og skal kun hentes én gang. Derefter oversætter telefonen selv.</p>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <button id="getBtn">Hent oversætteren</button>
+    <p class="msg" id="getMsg" role="status" hidden></p>
+  </section>
+  <button class="mode" id="goDialog"><b>Dialog</b><span>Tolk mellem dig og en, der taler engelsk</span></button>
+  <button class="mode" id="goSolo"><b>Solo</b><span>Træn dit engelske, og se, om du bliver forstået</span></button>
+  <details>
+    <summary>Stemmer og tempo</summary>
+    <div class="set">
+      <label>Engelsk stemme<select id="vEn"></select></label>
+      <label>Dansk stemme<select id="vDa"></select></label>
+      <label>Tempo<select id="rate"><option value="0.75">Langsomt</option><option value="0.92">Roligt</option><option value="1">Normalt</option></select></label>
+      <button id="test">Prøv stemmerne</button>
+    </div>
+  </details>
+  <details>
+    <summary>Hvis mikrofonen driller</summary>
+    <div class="set muted">
+      <p>Siri eller Diktering skal være slået til i Indstillinger på iPhone, og Safari skal have lov til at bruge mikrofonen.</p>
+      <p>Nogle iPhones holder op med at lytte efter første forsøg. Luk Safari helt, og åbn igen, eller brug mikrofonen på tastaturet i skrivefeltet.</p>
+      <p>Oversættelsen sker på telefonen. Selve talen kan blive sendt til Apple for at blive lavet om til tekst.</p>
+    </div>
+  </details>
+</main>
+
+<main class="screen" id="dialog" hidden>
+  <div class="top"><button class="back" data-home>Tilbage</button><h1>Dialog</h1><button id="clear">Ryd</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="dock">
+    <p class="msg" id="dMsg" role="status"></p>
+    <div class="mics">
+      <button class="mic da" data-mic="da">Tal dansk<small>bliver til engelsk</small></button>
+      <button class="mic en" data-mic="en" lang="en">Speak English<small>becomes Danish</small></button>
+    </div>
+    <form class="type" id="typeForm">
+      <input id="typed" aria-label="Skriv en sætning" placeholder="Skriv i stedet" autocomplete="off" enterkeyhint="go">
+      <button type="button" id="typeDir" aria-label="Skift retning"></button>
+      <button>Oversæt</button>
+    </form>
+  </div>
+</main>
+
+<main class="screen" id="solo" hidden>
+  <div class="top"><button class="back" data-home>Tilbage</button><h1>Solo</h1></div>
+  <div class="seg" role="group" aria-label="Øvelse"><button data-level="repeat">Gentag efter mig</button><button data-level="recall">Oversæt selv</button></div>
+  <p class="muted" id="levelHelp"></p>
+  <div class="themes" id="themes"></div>
+  <section class="note">
+    <p><b>Dine egne sætninger</b></p>
+    <form class="type" id="ownForm" style="grid-template-columns:minmax(0,1fr) auto"><input id="own" aria-label="Dansk sætning" placeholder="Skriv en sætning på dansk" autocomplete="off"><button>Tilføj</button></form>
+    <p class="msg" id="ownMsg" role="status" hidden></p>
+    <ul id="mine"></ul>
+  </section>
+</main>
+
+<main class="screen" id="train" hidden>
+  <div class="top"><button class="back" id="endTrain">Tilbage</button><h1 id="tTitle"></h1><span class="muted" id="tPos"></span></div>
+  <div class="card">
+    <p id="qDa"></p>
+    <p id="qEn" lang="en"></p>
+    <div class="row"><button id="show">Vis svaret</button><button id="hear">Hør</button><button id="slow">Hør langsomt</button></div>
+    <div id="result" aria-live="polite" hidden><p id="verdict"></p><p id="heard" lang="en"></p><p class="muted" id="meant"></p></div>
+  </div>
+  <p class="msg" id="tMsg" role="status"></p>
+  <button class="mic en" id="tMic">Sig det på engelsk</button>
+  <form class="type" id="ansForm" style="grid-template-columns:minmax(0,1fr) auto" hidden><input id="ans" lang="en" aria-label="Dit svar på engelsk" placeholder="Skriv eller diktér på engelsk" autocomplete="off" autocapitalize="off"><button>Tjek</button></form>
+  <button id="next">Næste sætning</button>
+</main>
+
+<button id="big" hidden aria-label="Luk stor tekst"></button>
+
+<script src="data.js"></script>
+<script src="translate.js"></script>
+<script src="speech.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
