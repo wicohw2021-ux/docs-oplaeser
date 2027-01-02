@@ -29,7 +29,9 @@ const translator = (() => {
         const {done: end, value} = await rd.read(); if (end) break;
         bits.push(value); got += value.length; onProgress(Math.min(1, (done + (size ? got : 0)) / TOTAL));
       }
-      if (size && got !== size) throw new Error(f + " er ufuldstændig");
+      // Nogle servere pakker .gz-filer ud undervejs, og så passer størrelsen ikke.
+      const unpacked = f.endsWith(".gz") && !(bits[0][0] === 0x1f && bits[0][1] === 0x8b);
+      if (size && got !== size && !(unpacked && got > size)) throw new Error(f + " er ufuldstændig");
       const type = f.endsWith(".js") ? "text/javascript" : f.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
       await c.put(DIR + f, new Response(new Blob(bits), {headers: {"Content-Type": type}}));
       done += size;
@@ -51,7 +53,9 @@ const translator = (() => {
   async function read(f){
     const r = await (await caches.open(CACHE)).match(DIR + f);
     if (!r) throw new Error("mangler " + f);
-    return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    const buf = await r.arrayBuffer(), head = new Uint8Array(buf, 0, 2);
+    if (head[0] !== 0x1f || head[1] !== 0x8b) return buf;
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   }
   async function pair(from, to){
     await start();
